@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f7f8fc" />
+    <title>Gradebook — Student marks & grades</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+    <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Main navigation">
+        <a class="brand" href="#" aria-label="Gradebook home">
+          <span class="brand-mark">G</span>
+          <span>grade<span class="brand-light">book</span></span>
+        </a>
+        <div class="workspace-label">WORKSPACE</div>
+        <nav class="nav-list">
+          <a class="nav-item active" href="#overview"><span class="nav-icon">▦</span> Overview</a>
+          <a class="nav-item" href="#students"><span class="nav-icon">♙</span> Students</a>
+          <a class="nav-item" href="#dsa"><span class="nav-icon">⌘</span> DSA lab</a>
+        </nav>
+        <div class="sidebar-bottom">
+          <div class="tip-card">
+            <span class="tip-icon">✦</span>
+            <p>Small steps.<br /><strong>Big progress.</strong></p>
+            <span class="tip-caption">Keep every learner on track.</span>
+          </div>
+          <div class="profile">
+            <div class="avatar avatar-violet">AM</div>
+            <div><strong>Admin</strong><span>School workspace</span></div>
+            <span class="profile-menu">···</span>
+          </div>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div class="breadcrumb">Workspace <span>/</span> <strong>Overview</strong></div>
+          <div class="top-actions">
+            <span class="term-pill"><span class="status-dot"></span> Academic year 2025–26</span>
+            <button class="icon-button" id="export-button" type="button" aria-label="Export student records" title="Export CSV">⇩</button>
+            <div class="avatar avatar-small avatar-violet">AM</div>
+          </div>
+        </header>
+
+        <div class="page-wrap">
+          <section id="overview" class="welcome-row">
+            <div>
+              <p class="eyebrow" id="welcome-date"></p>
+              <h1>Good morning, Admin <span class="wave">✦</span></h1>
+              <p class="subtitle">Here’s what’s happening with your students today.</p>
+            </div>
+            <button class="primary-button" id="add-student-button" type="button"><span>＋</span> Add student</button>
+          </section>
+
+          <section class="stats-grid" aria-label="Student performance summary">
+            <article class="stat-card">
+              <div class="stat-top"><span>Total students</span><span class="stat-icon lilac">♙</span></div>
+              <div class="stat-value" id="total-students">0</div>
+              <div class="stat-note"><span class="note-muted">In your student directory</span></div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-top"><span>Class average</span><span class="stat-icon mint">⌁</span></div>
+              <div class="stat-value"><span id="class-average">0</span><small>%</small></div>
+              <div class="stat-note"><span class="note-muted">Across all recorded marks</span></div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-top"><span>Students passing</span><span class="stat-icon peach">✓</span></div>
+              <div class="stat-value"><span id="passing-count">0</span><small class="stat-out-of">/ <span id="passing-total">0</span></small></div>
+              <div class="stat-note"><span class="note-muted">Overall percentage ≥ 40%</span></div>
+            </article>
+            <article class="stat-card topper-stat">
+              <div class="stat-top"><span>Top performer</span><span class="stat-icon butter">♛</span></div>
+              <div class="topper-content" id="top-performer">
+                <div class="avatar avatar-topper">—</div>
+                <div><strong>No students yet</strong><span>Add a student to get started</span></div>
+              </div>
+            </article>
+          </section>
+
+          <section class="content-card" id="students">
+            <div class="section-heading">
+              <div><h2>Student directory</h2><p>Track marks, grades, and progress in one place.</p></div>
+              <button class="secondary-button" id="clear-filters" type="button">Reset filters</button>
+            </div>
+            <div class="toolbar">
+              <label class="search-box">
+                <span aria-hidden="true">⌕</span>
+                <input id="search-input" type="search" placeholder="Search name or roll number..." autocomplete="off" />
+                <kbd>/</kbd>
+              </label>
+              <label class="select-wrap">
+                <span class="sr-only">Filter by grade</span>
+                <select id="grade-filter"><option value="">All grades</option><option>A+</option><option>A</option><option>B</option><option>C</option><option>D</option><option>F</option></select>
+              </label>
+              <label class="select-wrap">
+                <span class="sr-only">Sort students</span>
+                <select id="sort-select"><option value="marks-desc">Highest marks</option><option value="name-asc">Name A–Z</option><option value="roll-asc">Roll number</option></select>
+              </label>
+            </div>
+            <div class="table-scroll">
+              <table>
+                <thead><tr><th>STUDENT</th><th>ROLL NO.</th><th>CLASS</th><th>AVERAGE</th><th>GRADE</th><th>STATUS</th><th><span class="sr-only">Actions</span></th></tr></thead>
+                <tbody id="student-table-body"></tbody>
+              </table>
+              <div class="empty-state" id="empty-state">
+                <div class="empty-illustration">✎</div>
+                <strong id="empty-title">Your class starts here</strong>
+                <p id="empty-copy">Add your first student to start tracking marks and grades.</p>
+                <button class="primary-button primary-small" id="empty-add-button" type="button">＋ Add your first student</button>
+              </div>
+            </div>
+            <div class="table-footer"><span id="results-count">Showing 0 students</span><span>Grades are calculated automatically</span></div>
+          </section>
+
+          <section class="dsa-section" id="dsa">
+            <div class="dsa-heading">
+              <div><p class="eyebrow">LEARN BY DOING</p><h2>Behind the gradebook <span>✳</span></h2><p>Real computer science concepts, working behind the scenes.</p></div>
+              <span class="dsa-tag">DSA LAB</span>
+            </div>
+            <div class="dsa-grid">
+              <article class="dsa-card">
+                <div class="dsa-card-head"><span class="dsa-symbol sort-symbol">↕</span><span class="complexity">O(n log n)</span></div>
+                <h3>Merge sort</h3>
+                <p>The leaderboard sorts student averages using divide and conquer. It splits the list, sorts each half, then merges the results.</p>
+                <div class="dsa-example"><span>LOWEST</span><div class="bars" aria-hidden="true"><i style="height:30%"></i><i style="height:48%"></i><i style="height:68%"></i><i style="height:86%"></i><i style="height:100%"></i></div><span>HIGHEST</span></div>
+              </article>
+              <article class="dsa-card">
+                <div class="dsa-card-head"><span class="dsa-symbol search-symbol">⌕</span><span class="complexity">O(log n)</span></div>
+                <h3>Binary search</h3>
+                <p>Look up an exact roll number in sorted records. Each comparison cuts the search range in half.</p>
+                <form class="binary-search-form" id="binary-search-form">
+                  <label class="sr-only" for="roll-lookup">Enter exact roll number</label>
+                  <input id="roll-lookup" type="search" placeholder="Try a roll number..." autocomplete="off" />
+                  <button type="submit">Find</button>
+                </form>
+                <div class="search-result" id="binary-search-result" aria-live="polite">Try an exact roll number to see binary search in action.</div>
+              </article>
+              <article class="dsa-card grade-card">
+                <div class="dsa-card-head"><span class="dsa-symbol grade-symbol">∑</span><span class="complexity">O(s)</span></div>
+                <h3>Grade calculation</h3>
+                <p>A single pass totals each student's subject marks, then maps the percentage to a grade band.</p>
+                <div class="grade-scale"><span>A+ <b>90–100</b></span><span>A <b>80–89</b></span><span>B <b>70–79</b></span><span>C <b>60–69</b></span><span>D <b>40–59</b></span><span>F <b>0–39</b></span></div>
+              </article>
+            </div>
+          </section>
+          <footer class="footer-note">Made for better learning <span>✦</span><span class="footer-right">Your data stays on this computer</span></footer>
+        </div>
+      </main>
+    </div>
+
+    <dialog class="student-dialog" id="student-dialog" aria-labelledby="dialog-title">
+      <form id="student-form" novalidate>
+        <div class="dialog-heading"><div><p class="eyebrow">STUDENT RECORD</p><h2 id="dialog-title">Add student</h2></div><button class="dialog-close" id="close-dialog" type="button" aria-label="Close">×</button></div>
+        <input type="hidden" id="edit-id" />
+        <div class="form-grid">
+          <label class="field-label full-field">Full name<input id="student-name" name="name" maxlength="70" required placeholder="e.g. Aisha Sharma" /></label>
+          <label class="field-label">Roll number<input id="student-roll" name="roll" maxlength="20" required placeholder="e.g. 2025-001" /></label>
+          <label class="field-label">Class / section<input id="student-class" name="className" maxlength="30" required placeholder="e.g. Grade 10A" /></label>
+        </div>
+        <div class="marks-heading"><div><h3>Subject marks</h3><p>Enter scores from 0 to 100.</p></div></div>
+        <div class="marks-grid" id="marks-grid"></div>
+        <p class="form-error" id="form-error" role="alert"></p>
+        <div class="dialog-actions"><button class="secondary-button" id="cancel-dialog" type="button">Cancel</button><button class="primary-button" type="submit" id="save-student">Save student</button></div>
+      </form>
+    </dialog>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
